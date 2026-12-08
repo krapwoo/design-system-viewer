@@ -26,3 +26,25 @@ describe('Checkbox state attributes', () => {
     });
   });
 });
+
+describe('Checkbox accessible name', () => {
+  it('uses the visible label when no explicit name is provided', () => {
+    withKit(<Checkbox checked onChange={() => {}} label="Agree" />, ({ container }) => {
+      assert.equal(box(container).getAttribute('aria-label'), 'Agree');
+    });
+  });
+
+  it('uses an explicit name while keeping the same visible label', () => {
+    withKit(<Checkbox checked onChange={() => {}} label="Agree" accessibilityLabel="Agree to the terms" />, ({ container }) => {
+      assert.equal(box(container).getAttribute('aria-label'), 'Agree to the terms');
+      assert.equal(box(container).textContent, 'Agree');
+    });
+  });
+
+  it('names a checkbox that has no visible label', () => {
+    withKit(<Checkbox checked onChange={() => {}} accessibilityLabel="Remember this trip" />, ({ container }) => {
+      assert.equal(box(container).getAttribute('aria-label'), 'Remember this trip');
+      assert.equal(box(container).textContent, '');
+    });
+  });
+});

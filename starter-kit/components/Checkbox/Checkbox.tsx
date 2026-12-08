@@ -13,6 +13,9 @@ export interface CheckboxProps {
   label?: string;
   /** Non-interactive, dimmed. */
   disabled?: boolean;
+  /** Accessible name. Defaults to `label` when set — pass this separately only when the checkbox
+   *  needs a different (or the only) spoken name, e.g. no visible label at all. */
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -27,7 +30,7 @@ const HIT_SLOP = Math.max(0, Math.ceil((DS_A11Y_MIN_TOUCH_TARGET - BOX_SIZE) / 2
  *  (`useNativeDriver: false`) since the box's own border/background colour animate too. The box
  *  also grows slightly while pressed, before release — the same tactile feedback Radio and Switch
  *  already give, so all three selection controls feel consistent. */
-export function Checkbox({ checked, onChange, label, disabled = false, style }: CheckboxProps) {
+export function Checkbox({ checked, onChange, label, disabled = false, accessibilityLabel, style }: CheckboxProps) {
   const checkAnim = useRef(new Animated.Value(checked ? 1 : 0)).current;
   const { pressScale, onPressIn, onPressOut } = usePressScale(disabled);
   const [focused, setFocused] = useState(false);
@@ -52,7 +55,7 @@ export function Checkbox({ checked, onChange, label, disabled = false, style }: 
       accessibilityRole="checkbox"
       aria-checked={checked}
       aria-disabled={disabled}
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       hitSlop={HIT_SLOP}
       style={[styles.row, disabled && styles.disabled, style]}
     >
