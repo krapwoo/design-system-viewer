@@ -8,8 +8,8 @@ export default defineCatalogPage({
   group: 'Components',
   whenToUse: 'An indeterminate wait of unknown length — `circle` inline, `linear` where a bar suits the layout better. Button and Pill already show this in their own loading states, so don\'t nest one inside them. For a known number of steps, use ProgressDots.',
   specimenSize: 'regular',
-  description: 'An indeterminate loader — the shape fills up, empties out, then fills again, seamlessly. Two variants: circle (used internally by Button and Pill for their own loading states) and linear.',
-  a11y: 'Exposed to assistive tech as accessibilityRole="progressbar" with accessibilityLabel="Loading" — no extra wiring needed at the call site.',
+  description: 'An indeterminate loader — the shape fills up, empties out, then fills again, seamlessly. Two variants: circle (used internally by Button and Pill for their own loading states) and linear. With the OS Reduce Motion setting on, or until it is known, nothing moves: the circle shows its full open arc and the linear bar a fixed centred third of the track.',
+  a11y: 'Exposed to assistive tech as accessibilityRole="progressbar" with accessibilityLabel="Loading" — no extra wiring needed at the call site. Follows the OS Reduce Motion setting live; the still linear bar is a cue, not a progress value.',
   // One example per `variant` enum value — `circle` is the default, so it comes first.
   variants: {
     itemsFill: true,
