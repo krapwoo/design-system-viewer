@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Animated, Easing, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path, type PathProps } from 'react-native-svg';
 import { DS_SEMANTIC, DS_MOTION_LOOP_DURATION } from '../../tokens';
+import { useReduceMotion } from '../useReduceMotion';
 
 // `Animated.createAnimatedComponent` forces `collapsable: false` onto the wrapped component's
 // props (so the native view isn't flattened out from under the native driver) — react-native-svg's
@@ -50,6 +51,10 @@ export interface LoadingProps {
  * Both are JS-driven (`useNativeDriver: false`), so Fabric-safe: a continuous loop on an
  * always-mounted view, no imperative setValue. Used internally by Button and Pill for their own
  * loading states (circle).
+ *
+ * With OS Reduce Motion on — and until that setting is known — nothing moves: the circle shows its full
+ * open arc and the linear bar a fixed centred third of the track (a still cue, not a progress value).
+ * Turning Reduce Motion off, or remounting, starts the animation afresh from its start.
  */
 export function Loading({
   variant = 'circle',
@@ -61,34 +66,12 @@ export function Loading({
   duration = DS_MOTION_LOOP_DURATION.spinner,
   style,
 }: LoadingProps) {
-  // Circle drives this directly as a dash offset (ARC_LEN..-ARC_LEN); linear reads it as 0..1 and
-  // interpolates to a width percentage. Different ranges, same underlying value — each variant's own
-  // effect below sets up the animation appropriate to it.
-  const progress = useRef(new Animated.Value(variant === 'circle' ? ARC_LEN : 0)).current;
-
-  useEffect(() => {
-    const loop =
-      variant === 'circle'
-        ? Animated.loop(
-            Animated.timing(progress, {
-              toValue: -ARC_LEN,
-              duration,
-              easing: Easing.inOut(Easing.ease),
-              useNativeDriver: false,
-            }),
-          )
-        : Animated.loop(
-            Animated.sequence([
-              Animated.timing(progress, { toValue: 1, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: false }),
-              Animated.timing(progress, { toValue: 0, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: false }),
-            ]),
-          );
-    loop.start();
-    return () => loop.stop();
-  }, [variant, duration, progress]);
+  // Still until the OS setting is known (`true` initial), and while Reduce Motion is on. The animated
+  // part is a separate inner element, so each (re)start mounts fresh animated state and each stop is
+  // an unmount — the accessible wrapper / track stays put throughout.
+  const still = useReduceMotion(true);
 
   if (variant === 'linear') {
-    const fillWidth = progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
     return (
       <View
         style={[styles.track, { width, height, backgroundColor: trackColor, borderRadius: height / 2 }, style]}
@@ -96,9 +79,11 @@ export function Loading({
         accessibilityRole="progressbar"
         accessibilityLabel="Loading"
       >
-        <Animated.View
-          style={[styles.fill, { height, backgroundColor: color, width: fillWidth, borderRadius: height / 2 }]}
-        />
+        {still ? (
+          <View style={[styles.fill, styles.stillFill, { height, backgroundColor: color, borderRadius: height / 2 }]} />
+        ) : (
+          <LinearFill height={height} color={color} duration={duration} />
+        )}
       </View>
     );
   }
@@ -109,13 +94,49 @@ export function Loading({
     // otherwise log "Received `true`/`\"progressbar\"` for a non-boolean/non-standard attribute."
     <View style={style} accessible accessibilityRole="progressbar" accessibilityLabel="Loading">
       <Svg width={size} height={size} viewBox="0 0 20 20" fill="none">
-        <AnimatedPath d={ARC_PATH} stroke={color} strokeWidth={2} strokeDasharray={ARC_LEN} strokeDashoffset={progress} />
+        {still ? (
+          <Path d={ARC_PATH} stroke={color} strokeWidth={2} strokeDasharray={ARC_LEN} strokeDashoffset={0} />
+        ) : (
+          <CircleArc color={color} duration={duration} />
+        )}
       </Svg>
     </View>
   );
 }
 
+/** Animated circle arc: the dash offset slides ARC_LEN → -ARC_LEN on a loop. Mounting starts it, unmounting stops it. */
+function CircleArc({ color, duration }: { color: string; duration: number }) {
+  const progress = useRef(new Animated.Value(ARC_LEN)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.timing(progress, { toValue: -ARC_LEN, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: false }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [duration, progress]);
+  return <AnimatedPath d={ARC_PATH} stroke={color} strokeWidth={2} strokeDasharray={ARC_LEN} strokeDashoffset={progress} />;
+}
+
+/** Animated linear fill: width 0 → 100% → 0 on a loop. Mounting starts it, unmounting stops it. */
+function LinearFill({ height, color, duration }: { height: number; color: string; duration: number }) {
+  const progress = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(progress, { toValue: 1, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: false }),
+        Animated.timing(progress, { toValue: 0, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: false }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [duration, progress]);
+  const fillWidth = progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
+  return <Animated.View style={[styles.fill, { height, backgroundColor: color, width: fillWidth, borderRadius: height / 2 }]} />;
+}
+
 const styles = StyleSheet.create({
   track: { overflow: 'hidden' },
   fill: { position: 'absolute', left: 0, top: 0 },
+  // Still form of the linear bar: a fixed centred third of the track — indeterminate, not a value.
+  stillFill: { left: '33.333%', width: '33.333%' },
 });
