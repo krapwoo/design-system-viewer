@@ -8,7 +8,7 @@
 - [ ] One change in this pull request
 - [ ] A test that failed before the change and passes now (logic changes)
 - [ ] A `.changes/` note (if users will notice)
-- [ ] `npm test`, `typecheck`, `build`, `check:types`, `check:catalog`, `check:doctor` pass locally
-- [ ] Before and after screenshots at 1280 × 800 (visual changes), and the pages you checked
+- [ ] `npm test`, `typecheck`, `build`, `check:types`, `check:catalog`, `check:doctor`, `check:decisions` pass locally
+- [ ] Links to before and after screenshots at 1280 × 800 under `docs/pr-evidence/<topic>/` (visual changes), and the pages you checked
 - [ ] The README page guide is updated (if this adds or changes a rule)
 - [ ] Tried in a real app with `npm pack` (say which one)
