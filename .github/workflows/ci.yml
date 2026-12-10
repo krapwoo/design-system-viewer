@@ -19,6 +19,7 @@ jobs:
           # was never backported to 20.x. The published CLI's own `engines` stays `>=20.19.0`
           # (Task 1): end users run compiled `dist/cli/main.js`, which needs no type stripping.
           node-version: '22'
+      - run: npm run check:decisions
       - run: npm ci
       # `npm test` needs kit-host/node_modules for its @types/react and react-native type
       # roots (cli/__tests__/props.test.ts, sync.test.ts) — without this, every component vanishes

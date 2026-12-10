@@ -12,6 +12,9 @@ Skiffr), so this guide starts there.
 | A small fix you've already made (copy, a layout bug, a `doctor` rule) | Open a pull request directly. |
 | A bigger change (a new page field, a new command, a different layout) | Open an issue first so we can agree on the approach before you build it. Changes to the viewer's look need a quick mockup or screenshot in the issue. |
 
+GitHub issues hold work scope and history. For new rulings or open questions that need a record,
+follow the [Records guide](AGENTS.md#records) and link the record from the issue or pull request.
+
 **What belongs here, and what stays in your app:** the viewer, the CLI (`init`, `sync`, `dev`,
 `doctor`, `explain`, `update`), the starter kit and the page guide in the README belong here.
 Your app's own catalog pages (`*.catalog.tsx`), config and tokens stay in your app's repository.
@@ -54,9 +57,11 @@ Your app's own catalog pages (`*.catalog.tsx`), config and tokens stay in your a
   npm run check:types     # type-checks the viewer the way an app sees it
   npm run check:catalog   # opens every catalog page in headless Chrome; needs zero console errors
   npm run check:doctor
+  npm run check:decisions
   ```
-- **For anything you can see** (the viewer, a page layout, the starter kit): before and after
-  screenshots at 1280 × 800 in the pull request, and a note of which pages you checked.
+- **For anything you can see** (the viewer, a page layout, the starter kit): put selected before
+  and after screenshots at 1280 × 800 under `docs/pr-evidence/<topic>/`, link them in the pull
+  request, and note which pages you checked. Keep raw captures and logs out of Git.
 - **Follow the README's page guide** ("Adding a component", "Organising the catalog", "Token
   pages") when you touch page fields or layouts, and update it in the same pull request if your
   change adds a rule.
@@ -75,5 +80,5 @@ Your app's own catalog pages (`*.catalog.tsx`), config and tokens stay in your a
 ## Using an AI coding agent
 
 Agents should follow this file and the README's page guide. Give your agent this checklist: write
-the failing test first, run every check above, add the `.changes/` note, attach screenshots for
+the failing test first, run every check above, add the `.changes/` note, link screenshots for
 visual changes, and keep the pull request to one change.
