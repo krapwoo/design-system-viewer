@@ -21,12 +21,13 @@ Your app's own catalog pages (`*.catalog.tsx`), config and tokens stay in your a
 
 ## Make the change
 
-1. Fork this repository on GitHub, then clone your fork:
+1. Use Node.js 22 (22.6 or newer, because the checks run TypeScript with `--experimental-strip-types`; the published CLI's own `engines` stays `>=20.19.0`). Fork this repository on GitHub, then clone your fork:
    ```bash
    git clone https://github.com/<you>/design-system-viewer.git
    cd design-system-viewer
    npm ci
    npm ci --prefix kit-host
+   npm ci --prefix viewer-host
    git checkout -b <short-topic>
    ```
 2. Try it in this repository's own catalog: `npm run kit:dev`.
@@ -49,9 +50,10 @@ Your app's own catalog pages (`*.catalog.tsx`), config and tokens stay in your a
   `native/catalog/__tests__/`) and run with Node's built-in test runner.
 - **A one-sentence note in `.changes/`** when users will notice the change (see
   `.changes/README.md`). Docs-only and test-only changes don't need one.
-- **These checks pass locally**, the same ones CI runs:
+- **These checks pass locally on Node.js 22**, the same ones CI runs:
   ```bash
   npm test
+  npm run test:render    # renders catalog components into jsdom; catches wiring defects
   npm run typecheck
   npm run build
   npm run check:types     # type-checks the viewer the way an app sees it
