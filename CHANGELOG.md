@@ -3,6 +3,11 @@
 All notable changes to `@krapwoo/ds-viewer` are documented here. Entries are assembled
 automatically by `npm run release` from the files under `.changes/`.
 
+## 0.30.2
+
+- `Checkbox` accepts an optional `accessibilityLabel`, so a checkbox without a visible label can still be named for screen readers; it falls back to `label` when omitted, and never changes what appears on screen.
+- `Loading` now holds still, drawing a static arc or bar, while the OS Reduce Motion setting is on or not yet known, and animates again from its start when the setting is turned off.
+
 ## 0.30.1
 
 - `native/catalog` no longer iterates a DOM collection directly, so an app whose `lib` has no `DOM.Iterable` — the default under Expo's `tsconfig.base` — type-checks again instead of failing with `TS2488` inside `OverviewThumbnail.tsx`, a file it cannot edit.

@@ -1,1 +1,0 @@
-`Checkbox` accepts an optional `accessibilityLabel`, so a checkbox without a visible label can still be named for screen readers; it falls back to `label` when omitted, and never changes what appears on screen.
